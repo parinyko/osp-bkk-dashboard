@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Job OSP Remain</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f7fbf4,#edf7e8);color:#24384d}
+body{display:flex;flex-direction:column;overflow:hidden}
+.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:8px 12px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}.btn-green{background:linear-gradient(135deg,#79bd2d,#4f9517);color:#fff}.btn-dark{background:#293841;color:#fff}.btn-light{background:#fff;border:1px solid #cfe0c5;color:#397817}.btn-danger{background:#dc3545;color:#fff}
+.content{flex:1;min-height:0;overflow:auto;padding:10px 14px 14px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:8px;margin-bottom:10px}.card{border-radius:12px;padding:10px 13px;background:#fff;border:1px solid #dbe8d4;box-shadow:0 3px 10px rgba(55,105,46,.07)}.card .label{font-size:12px;font-weight:700;color:#6c7d72}.card .value{font-size:26px;font-weight:900;margin-top:1px}.critical .value{color:#c62828}.major .value{color:#e66a00}.minor .value{color:#a18b00}.total .value{color:#21864a}
+.panel{background:#fff;border:1px solid #dbe8d4;border-radius:13px;box-shadow:0 3px 12px rgba(55,105,46,.07);margin-bottom:10px;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid #e2ebde;background:#f8fcf5}.panel-title{font-weight:900;color:#397817}.muted{color:#738078;font-size:12px}
+.table-wrap{overflow:auto;max-height:330px}table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px;font-size:13px}th{position:sticky;top:0;background:#edf7e8;color:#315a28;text-align:center;padding:8px 6px;border-bottom:1px solid #cfe0c5;z-index:2}td{padding:7px 6px;text-align:center;border-bottom:1px solid #edf1ed;border-right:1px solid #f0f3ef}td:first-child{text-align:left;font-weight:700}.num{font-variant-numeric:tabular-nums;font-weight:800}.sub-total{background:#f7fbf5}
+.chart-wrap{min-height:380px;padding:8px 12px 12px}
+.chart-scroll{width:100%;height:350px;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;border-radius:8px}
+.chart-scroll::-webkit-scrollbar{height:10px}
+.chart-scroll::-webkit-scrollbar-track{background:#edf4e9;border-radius:10px}
+.chart-scroll::-webkit-scrollbar-thumb{background:#9fc58a;border-radius:10px}
+.chart-scroll::-webkit-scrollbar-thumb:hover{background:#6fa34f}
+.chart-inner{height:330px;width:100%;min-width:100%}
+canvas{width:100%;height:100%;display:block}.trend-legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:7px 10px 2px;font-size:11px;color:#56665d}.legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.legend-line{width:18px;height:3px;border-radius:3px;display:inline-block}.legend-bar{width:14px;height:10px;border-radius:2px;display:inline-block}
+.history-wrap{overflow:auto;max-height:280px}.history-table{min-width:720px}.slot{font-weight:800}.slot.auto{color:#397817}.slot.manual{color:#66727a}
+.empty{padding:28px;text-align:center;color:#7a867e}.note{font-size:11px;color:#718078;margin-top:6px}
+.modal-bg{position:fixed;inset:0;background:rgba(20,35,25,.45);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:16px 18px;width:min(440px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.modal-x{border:0;background:none;font-size:18px;color:#7a867e;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px;min-height:34px}.chip{display:inline-flex;align-items:center;gap:6px;background:#eef7e6;border:1px solid #cfe3bf;color:#397817;border-radius:999px;padding:5px 6px 5px 12px;font-weight:800;font-size:15px}
+.chip button{border:0;background:#fff;color:#c62828;border-radius:50%;width:22px;height:22px;cursor:pointer;font-weight:900;line-height:1}.chips .none{color:#a0522d;font-size:13px;align-self:center}
+.add-row{display:flex;gap:8px;align-items:center}.add-row input{flex:1;padding:7px 10px;border:1px solid #cfe0c5;border-radius:9px;font-size:15px}
+.pw-row{display:flex;gap:8px;align-items:center;margin-top:12px}.pw-row label{font-size:13px;font-weight:800;color:#397817;white-space:nowrap}.pw-row input{flex:1;padding:7px 10px;border:1px solid #cfe0c5;border-radius:9px;font-size:15px}
+.modal-title,.pw-row label{display:inline-flex;align-items:center;gap:7px}
+.modal-title svg,.pw-row label svg,.modal-x svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.modal-x{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px}.modal-x:hover{background:#f1f5ef}
+.pw-row input.masked{-webkit-text-security:disc;text-security:disc;letter-spacing:.15em}
+.err{color:#c62828;font-size:12px;min-height:16px;margin-top:6px}.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media(max-width:900px){.summary{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+{% set ab_page = 'daily' %}{% set ab_title = 'Daily Job OSP Remain' %}{% set ab_icon = 'chart' %}
+{% set ab_sub %}สรุปงาน OSP คงเหลือตามรอบ {% if schedule_times %}{{ schedule_times|join(' · ') }}{% else %}(ปิดการสรุปอัตโนมัติ){% endif %}{% endset %}
+{% set ab_actions %}<button type="button" class="ab-btn primary" onclick="openSchedule()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg>ตั้งรอบสรุป</button>{% endset %}
+{% include "_app_bar.html" %}
+
+<div class="content">
+  {% if latest %}
+  <div class="summary">
+    <div class="card critical"><div class="label">Critical</div><div class="value">{{ latest.totals.critical }}</div></div>
+    <div class="card major"><div class="label">Major</div><div class="value">{{ latest.totals.major }}</div></div>
+    <div class="card minor"><div class="label">Minor</div><div class="value">{{ latest.totals.minor }}</div></div>
+    <div class="card total"><div class="label">Grand Total</div><div class="value">{{ latest.totals.grand_total }}</div></div>
+  </div>
+  {% endif %}
+
+  <div class="panel">
+    <div class="panel-head">
+      <div><span class="panel-title">Latest OSP Remain</span> <span class="muted">{{ latest.timestamp if latest else 'ยังไม่มี Snapshot' }}</span></div>
+      <div class="muted">Source Update: {{ latest.last_update if latest else last_update }}</div>
+    </div>
+    {% if latest %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sub System</th><th>Critical</th><th>Major</th><th>Minor</th><th>Grand Total</th></tr></thead>
+        <tbody>
+        {% for row in latest.subsystems %}
+          <tr class="{% if row.total %}sub-total{% endif %}">
+            <td>{{ row.subsystem }}</td><td class="num">{{ row.critical }}</td><td class="num">{{ row.major }}</td><td class="num">{{ row.minor }}</td><td class="num">{{ row.total }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<div class="empty">ยังไม่มีข้อมูล Snapshot</div>{% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">OSP Remain Trend</span><span class="muted">เส้น = แต่ละ Sub System · แท่ง = Grand Total</span></div>
+    <div class="chart-wrap"><div class="chart-scroll"><div class="chart-inner"><canvas id="trendChart"></canvas></div></div><div id="trendLegend" class="trend-legend"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">Snapshot History</span><span class="muted">ย้อนหลังสูงสุด 730 รายการ</span></div>
+    {% if records %}
+    <div class="history-wrap">
+      <table class="history-table">
+        <thead><tr><th>เวลา</th><th>Slot</th><th>Critical</th><th>Major</th><th>Minor</th><th>Grand Total</th><th>Source Update</th></tr></thead>
+        <tbody>
+        {% for row in records %}
+          <tr>
+            <td>{{ row.timestamp }}</td>
+            <td class="slot {{ 'manual' if row.slot == 'Manual' else 'auto' }}">{{ row.slot }}</td>
+            <td class="num">{{ row.totals.critical }}</td><td class="num">{{ row.totals.major }}</td><td class="num">{{ row.totals.minor }}</td><td class="num">{{ row.totals.grand_total }}</td><td>{{ row.last_update }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<div class="empty">ยังไม่มีประวัติ Snapshot</div>{% endif %}
+  </div>
+
+  <div class="note">{% if schedule_times %}ระบบจะบันทึกอัตโนมัติทุกวันเวลา {{ schedule_times|join(' · ') }} ตามเวลา Asia/Bangkok — เปลี่ยนได้ที่ปุ่ม "ตั้งรอบสรุป" มุมขวาบน{% else %}ปิดการบันทึกอัตโนมัติอยู่ — เปิดได้ที่ปุ่ม "ตั้งรอบสรุป" มุมขวาบน{% endif %}</div>
+</div>
+
+<div id="scheduleModal" class="modal-bg" onclick="if(event.target===this)closeSchedule()">
+  <div class="modal">
+    <div class="modal-head"><span class="panel-title modal-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg>ตั้งรอบสรุป Daily OSP Remain</span><button type="button" class="modal-x" onclick="closeSchedule()" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="muted">ระบบบันทึก Snapshot อัตโนมัติทุกวันตามเวลาด้านล่าง (Asia/Bangkok) · ไม่มีรอบเลย = ปิดการบันทึกอัตโนมัติ</div>
+    <div id="scheduleChips" class="chips"></div>
+    <div class="add-row">
+      <input type="time" id="scheduleInput" step="60">
+      <button type="button" class="btn btn-light" onclick="addScheduleTime()">+ เพิ่มรอบ</button>
+    </div>
+    {% if schedule_locked %}
+    <div class="pw-row"><label for="schedulePassword"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>รหัสยืนยัน</label><input type="text" id="schedulePassword" class="masked" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="กรอกรหัสก่อนบันทึก"></div>
+    {% endif %}
+    <div id="scheduleError" class="err"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-light" onclick="closeSchedule()">ยกเลิก</button>
+      <button type="button" class="btn btn-green" id="scheduleSave" onclick="saveSchedule()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const records = {{ records|tojson }};
+function drawChart(){
+  const canvas=document.getElementById('trendChart');
+  const legend=document.getElementById('trendLegend');
+  if(!canvas || !records.length) {
+    if(legend) legend.innerHTML='';
+    return;
+  }
+
+  const parent=canvas.parentElement;
+  const scroll=document.querySelector('.chart-scroll');
+  const dpr=window.devicePixelRatio||1;
+  const data=[...records].reverse();
+
+  // ให้แต่ละ Snapshot มีพื้นที่ของตัวเอง เพื่อไม่ให้วันที่/เวลา/จุดกราฟซ้อนกัน
+  // เมื่อมีข้อมูลจำนวนมาก ให้ขยายกราฟและใช้ scrollbar แนวนอน
+  const minPointWidth=110;
+  const chartWidth=Math.max((scroll ? scroll.clientWidth : 1100), data.length*minPointWidth);
+  parent.style.width=chartWidth+'px';
+  const names={{ subsystem_names|tojson }};
+  const palette=['#2f7d32','#1976a8','#8e5bb7','#d27b20','#00897b','#c04b6e','#6b7c93','#8a6d3b','#5c6bc0'];
+
+  const barColor='#4f9517';
+  const w=Math.max(parent.clientWidth,1100), h=Math.max(parent.clientHeight,330);
+  canvas.width=w*dpr; canvas.height=h*dpr;
+  canvas.style.width=w+'px'; canvas.style.height=h+'px';
+
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  // Hover tooltip
+  let hoverIndex=-1, hoverSeries=null;
+  const tooltip=document.getElementById('chartTooltip') || (()=>{
+    const el=document.createElement('div');
+    el.id='chartTooltip';
+    el.style.cssText='position:fixed;display:none;pointer-events:none;z-index:9999;background:rgba(35,48,40,.96);color:#fff;border-radius:8px;padding:8px 10px;font:12px Segoe UI,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);line-height:1.5;white-space:nowrap;';
+    document.body.appendChild(el); return el;
+  })();
+
+  const left=55,right=24,top=24,bottom=52;
+  const cw=w-left-right, ch=h-top-bottom;
+  const totals=data.map(r=>Number((r.totals||{}).grand_total||0));
+  const lines=names.map((name,idx)=>({
+    name,
+    color:palette[idx%palette.length],
+    values:data.map(r=>{
+      const row=(r.subsystems||[]).find(x=>x.subsystem===name);
+      return row && Number(row.total) > 0 ? Number(row.total) : null;
+    })
+  })).filter(series=>series.values.some(v=>v!==null));
+
+  const maxValue=Math.max(1,...totals,...lines.flatMap(x=>x.values.filter(v=>v!==null)));
+  // ~15% headroom so the tallest bar and its label don't touch the top edge
+  const niceMax=Math.ceil(maxValue*1.15/10)*10 || 10;
+
+  // Grid + Y axis
+  ctx.font='11px Segoe UI, Arial';
+  ctx.textAlign='right';
+  ctx.textBaseline='middle';
+  ctx.strokeStyle='#dfe9dc';
+  ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const value=niceMax*(5-i)/5;
+    const y=top+ch*i/5;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.fillStyle='#718078';ctx.fillText(String(Math.round(value)),left-8,y);
+  }
+
+  // X labels
+  ctx.textAlign='center';
+  ctx.textBaseline='top';
+  // Each snapshot gets an equal slot and sits in its middle, so the first and last
+  // bars keep half a slot of space from the axis / right edge.
+  const step=cw/data.length;
+  const xAt=i=>left+step*(i+0.5);
+  data.forEach((r,i)=>{
+    const x=xAt(i);
+    ctx.fillStyle='#718078';
+    const label=(r.timestamp||'').slice(0,16);
+    ctx.fillText(label,x,h-38);
+  });
+
+  // Grand Total bars
+  const barWidth=Math.min(34, Math.max(10, cw/Math.max(data.length*1.8,8)));
+  ctx.globalAlpha=.28;
+  totals.forEach((v,i)=>{
+    const x=xAt(i);
+    const bh=(v/niceMax)*ch;
+    ctx.fillStyle=barColor;
+    ctx.fillRect(x-barWidth/2,top+ch-bh,barWidth,bh);
+  });
+  ctx.globalAlpha=1;
+
+  // Sub System lines
+  lines.forEach(series=>{
+    ctx.beginPath();
+    let started=false;
+    series.values.forEach((v,i)=>{
+      const x=xAt(i);
+      if(v===null){ started=false; return; }
+      const y=top+ch-(v/niceMax)*ch;
+      if(!started){ ctx.moveTo(x,y); started=true; } else { ctx.lineTo(x,y); }
+    });
+    ctx.strokeStyle=series.color;
+    ctx.lineWidth=2.2;
+    ctx.stroke();
+
+    series.values.forEach((v,i)=>{
+      const x=xAt(i);
+      if(v===null){ return; }
+      const y=top+ch-(v/niceMax)*ch;
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
+      ctx.fillStyle=series.color;ctx.fill();
+    });
+  });
+
+  // Hover highlight + tooltip
+  function showTooltip(clientX, clientY, index, seriesIndex){
+    if(index < 0 || index >= data.length){ tooltip.style.display='none'; return; }
+    const r=data[index];
+    const total=Number((r.totals||{}).grand_total||0);
+    let html='<b>'+((r.timestamp||'').replace(' ',' &nbsp; '))+'</b><br>';
+    if(seriesIndex===-1){
+      html += '<span style=\"color:#b8e986\">Grand Total</span> : <b>'+total+'</b>';
+    }else{
+      const series=lines[seriesIndex];
+      const value=Number(series.values[index]||0);
+      html += '<span style=\"color:'+series.color+'\">●</span> '+series.name+' : <b>'+value+'</b>';
+    }
+    tooltip.innerHTML=html;
+    tooltip.style.display='block';
+    // Keep the tooltip fully inside the viewport; never let it run off the screen.
+    const gap=12;
+    const tw=tooltip.offsetWidth||180;
+    const th=tooltip.offsetHeight||48;
+    const maxX=window.innerWidth-tw-8;
+    const maxY=window.innerHeight-th-8;
+    let left=clientX+gap;
+    let top=clientY+gap;
+    if(left>maxX) left=clientX-tw-gap;
+    if(top>maxY) top=clientY-th-gap;
+    left=Math.max(8,Math.min(left,maxX));
+    top=Math.max(8,Math.min(top,maxY));
+    tooltip.style.left=left+'px';
+    tooltip.style.top=top+'px';
+  }
+
+  canvas.onmousemove=function(e){
+    const rect=canvas.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(w/rect.width);
+    const my=(e.clientY-rect.top)*(h/rect.height);
+    let idx=Math.floor((mx-left)/step);
+    if(idx<0 || idx>=data.length || mx<left-10 || mx>w-right+10){ tooltip.style.display='none'; return; }
+    const x=xAt(idx);
+    const totalY=top+ch-(totals[idx]/niceMax)*ch;
+    let nearest=Math.abs(my-totalY);
+    let nearestSeries=-1;
+    lines.forEach((series,si)=>{
+      const y=top+ch-(series.values[idx]/niceMax)*ch;
+      const d=Math.abs(my-y);
+      if(d<nearest){nearest=d; nearestSeries=si;}
+    });
+    if(nearest<=16){
+      showTooltip(e.clientX,e.clientY,idx,nearestSeries);
+    }else{
+      tooltip.style.display='none';
+    }
+  };
+  canvas.onmouseleave=function(){ tooltip.style.display='none'; };
+
+  // Total labels
+  ctx.font='10px Segoe UI, Arial';
+  ctx.textAlign='center';
+  ctx.textBaseline='bottom';
+  totals.forEach((v,i)=>{
+    const x=xAt(i);
+    const y=top+ch-(v/niceMax)*ch;
+    ctx.fillStyle='#397817';
+    ctx.fillText(String(v),x,y-3);
+  });
+
+  // Legend
+  if(legend){
+    legend.innerHTML=
+      '<span class="legend-item"><span class="legend-bar" style="background:'+barColor+'"></span>Grand Total</span>'+
+      lines.map(x=>'<span class="legend-item"><span class="legend-line" style="background:'+x.color+'"></span>'+x.name+'</span>').join('');
+  }
+}
+window.addEventListener('resize',drawChart);drawChart();
+
+// ---- ตั้งรอบสรุป ----
+let scheduleTimes = {{ schedule_times|tojson }};
+let draftTimes = [];
+function renderChips(){
+  const box=document.getElementById('scheduleChips');
+  box.innerHTML = draftTimes.length
+    ? draftTimes.map((t,i)=>'<span class="chip">'+t+'<button type="button" title="ลบรอบนี้" onclick="removeScheduleTime('+i+')">×</button></span>').join('')
+    : '<span class="none">ไม่มีรอบ — จะไม่บันทึกอัตโนมัติ</span>';
+}
+function openSchedule(){
+  draftTimes=[...scheduleTimes];
+  document.getElementById('scheduleError').textContent='';
+  document.getElementById('scheduleInput').value='';
+  const pw=document.getElementById('schedulePassword'); if(pw) pw.value='';
+  renderChips();
+  document.getElementById('scheduleModal').classList.add('open');
+}
+function closeSchedule(){ document.getElementById('scheduleModal').classList.remove('open'); }
+function addScheduleTime(){
+  const input=document.getElementById('scheduleInput');
+  const err=document.getElementById('scheduleError');
+  const t=(input.value||'').slice(0,5);
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){ err.textContent='เลือกเวลาก่อนกดเพิ่ม'; return; }
+  if(draftTimes.includes(t)){ err.textContent='มีรอบ '+t+' อยู่แล้ว'; return; }
+  err.textContent='';
+  draftTimes.push(t); draftTimes.sort(); input.value=''; renderChips();
+}
+function removeScheduleTime(i){ draftTimes.splice(i,1); renderChips(); }
+document.getElementById('scheduleInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addScheduleTime(); });
+document.getElementById('schedulePassword')?.addEventListener('keydown',e=>{ if(e.key==='Enter') saveSchedule(); });
+async function saveSchedule(){
+  const btn=document.getElementById('scheduleSave');
+  const err=document.getElementById('scheduleError');
+  // เวลาที่เลือกค้างไว้แต่ยังไม่กดเพิ่ม ให้นับรวมด้วย
+  const pending=(document.getElementById('scheduleInput').value||'').slice(0,5);
+  if(pending && !draftTimes.includes(pending)){ draftTimes.push(pending); draftTimes.sort(); }
+  const pwInput=document.getElementById('schedulePassword');
+  if(pwInput && !pwInput.value){ err.textContent='กรอกรหัสก่อนบันทึก'; pwInput.focus(); return; }
+  btn.disabled=true; btn.textContent='กำลังบันทึก…'; err.textContent='';
+  try{
+    const r=await fetch('/daily_osp_schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({times:draftTimes,password:pwInput?pwInput.value:''})});
+    const j=await r.json();
+    if(!r.ok||!j.success) throw new Error(j.message||('HTTP '+r.status));
+    location.reload();
+  }catch(e){
+    err.textContent='บันทึกไม่สำเร็จ: '+e.message;
+    btn.disabled=false; btn.textContent='บันทึก';
+  }
+}
+</script>
+</body>
+</html>
